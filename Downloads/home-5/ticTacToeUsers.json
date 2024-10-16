@@ -1,0 +1,14 @@
+[
+    {
+        "username": "john_doe",
+        "password": "$2a$12$E9xL6KFnZnyOaHjkl2qS5uX1cdTZZa.tUOpjdWxglMvS8bkcVEzCu"
+    },
+    {
+        "username": "jane_smith",
+        "password": "$2a$12$R7UVn/.J01PQBuEdCVBxeOQULa4BWxolZiG/tLcl2eXEz69GvV4ua"
+    },
+    {
+        "username": "info1112",
+        "password": "$2b$12$JG6mcV0u4Fpdcn8eMvve1eyYyoLxP.sXKMjpgQGR4ohvKGJFxE1Sa"
+    }
+]
