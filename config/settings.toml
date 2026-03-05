@@ -1,0 +1,56 @@
+# ============================================
+# Market Signal Analysis System - Configuration
+# ============================================
+# Note: this project uses public market data — no API key required.
+# Copy settings_example.toml and adjust as needed.
+
+[exchange]
+name = "okx"                # Exchange name: okx, bybit, binance, etc.
+# Proxy (optional): uncomment and set your proxy address if a VPN/proxy is required
+# proxy_http = "http://127.0.0.1:7890"
+# proxy_https = "http://127.0.0.1:7890"
+
+[market_data]
+symbol = "ETH/USDT"        # Trading pair (OKX spot format; use "ETH/USDT:USDT" for perpetual)
+timeframe = "1m"           # Candle interval: 1m, 5m, 15m, 1h, 4h, 1d, etc.
+limit = 500                # Number of candles to fetch per request (historical backfill)
+
+[indicators]
+# SMA crossover strategy parameters (core Strategy B)
+sma_fast = 20             # Fast SMA period
+sma_slow = 50             # Slow SMA period
+
+# RSI parameters
+rsi_period = 14           # RSI period
+
+# Reserved for future use
+ma_short = 10             # Short-term MA period (reserved)
+ma_long = 30              # Long-term MA period (reserved)
+macd_fast = 12            # MACD fast period
+macd_slow = 26            # MACD slow period
+macd_signal = 9           # MACD signal line period
+
+[polling]
+interval_seconds = 60      # Polling interval in seconds for live updates
+
+[storage]
+backend = "csv"            # "csv" or "sqlite"
+csv_path = "data/ohlcv.csv"                    # OHLCV data storage path
+indicators_csv_path = "data/indicators.csv"     # Technical indicator storage path
+sqlite_path = "data/market_data.db"
+table_name = "ohlcv"
+
+# Risk gate: maximum total delta exposure during pre-trade check (in base currency, e.g., USDT)
+[risk]
+max_delta = 100000.0
+
+# Strategy & execution: heartbeat timeout bar count
+[strategy]
+heartbeat_timeout_bars = 2
+
+# Paper trading / virtual account: shadow accounting and sandbox
+[paper]
+v_account_path = "data/virtual_account.json"
+initial_cash = 10000.0
+commission_rate = 0.001
+slippage_bps = 5.0

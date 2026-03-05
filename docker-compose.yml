@@ -1,0 +1,25 @@
+# TimescaleDB for quant_trading
+# Password is read from .env — copy .env.example to .env and set POSTGRES_PASSWORD
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: quant_db
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=quant_trading
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 1G

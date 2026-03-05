@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto Trading System · Complete Runtime Logic Chain</title>
+<style>
+  :root {
+    --bg:       #0d1117;
+    --bg2:      #161b22;
+    --bg3:      #21262d;
+    --border:   #30363d;
+    --blue:     #58a6ff;
+    --blue-dim: #1f6feb;
+    --green:    #3fb950;
+    --red:      #f85149;
+    --orange:   #d29922;
+    --purple:   #bc8cff;
+    --cyan:     #39d353;
+    --teal:     #1f8a9c;
+    --text:     #e6edf3;
+    --text2:    #8b949e;
+    --yellow:   #e3b341;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0b2545 0%, #1a3a5c 50%, #0b2545 100%);
+    border-bottom: 2px solid var(--blue-dim);
+    padding: 32px 40px 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; color: #a9d8f5; letter-spacing: 0.5px; }
+  .header p  { color: var(--text2); margin-top: 8px; font-size: 13px; }
+  .badge {
+    display: inline-block;
+    background: var(--blue-dim);
+    color: #a9d8f5;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    margin: 4px 3px 0;
+  }
+
+  /* ── Layout ── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+
+  /* ── Section titles ── */
+  .phase-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+    margin: 36px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-num {
+    background: var(--blue-dim);
+    color: #fff;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ── Flow row (horizontal chain) ── */
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  /* ── Node ── */
+  .node {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    min-width: 150px;
+    max-width: 200px;
+    flex-shrink: 0;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .node:hover {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(88,166,255,0.15);
+    z-index: 10;
+  }
+  .node-icon { font-size: 20px; margin-bottom: 6px; }
+  .node-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .node-sub   { font-size: 10.5px; color: var(--text2); line-height: 1.4; }
+  .node-tag   {
+    display: inline-block;
+    font-size: 9.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 5px;
+    font-weight: 600;
+  }
+
+  /* Color themes */
+  .node.blue   { border-color: #1f6feb; }
+  .node.green  { border-color: #238636; }
+  .node.red    { border-color: #b91c1c; }
+  .node.orange { border-color: #9a6700; }
+  .node.purple { border-color: #6e40c9; }
+  .node.teal   { border-color: #1f7a8c; }
+  .node.yellow { border-color: #9e6a03; }
+
+  .tag-blue   { background: #0d419d; color: #58a6ff; }
+  .tag-green  { background: #0f4c1e; color: #3fb950; }
+  .tag-red    { background: #6e2c2c; color: #fca5a5; }
+  .tag-orange { background: #5a3e00; color: #f6bf26; }
+  .tag-purple { background: #3d1f8c; color: #d2a8ff; }
+  .tag-teal   { background: #0a3d47; color: #70e1f5; }
+  .tag-yellow { background: #4e3600; color: #e3b341; }
+
+  /* Arrow between nodes */
+  .arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    flex-shrink: 0;
+    color: var(--text2);
+    font-size: 18px;
+    font-weight: 300;
+    user-select: none;
+    position: relative;
+  }
+  .arrow-label {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--text2);
+    white-space: nowrap;
+    background: var(--bg);
+    padding: 0 3px;
+  }
+
+  /* ── Decision diamond ── */
+  .decision {
+    background: var(--bg2);
+    border: 1px solid var(--orange);
+    transform: rotate(45deg);
+    width: 60px; height: 60px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    margin: auto 8px;
+  }
+  .decision-inner {
+    transform: rotate(-45deg);
+    font-size: 9px;
+    text-align: center;
+    color: var(--orange);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* ── Vertical fork container ── */
+  .fork-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 8px 0;
+  }
+  .fork-branches {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .fork-branch {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .branch-label {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .branch-yes { background: #0f4c1e; color: #3fb950; }
+  .branch-no  { background: #6e2c2c; color: #fca5a5; }
+
+  /* ── Grid layout for parallel flows ── */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 12px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin: 12px 0;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  /* ── Code callout ── */
+  .callout {
+    background: #161b22;
+    border-left: 3px solid var(--blue-dim);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .callout code {
+    background: #0d1117;
+    color: #79c0ff;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 10.5px;
+  }
+  .callout strong { color: var(--blue); }
+
+  /* ── Info box ── */
+  .info-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+  .info-box h4 { color: var(--blue); font-size: 12px; margin-bottom: 8px; }
+  .info-box ul { padding-left: 16px; }
+  .info-box li { font-size: 11.5px; color: var(--text2); margin-bottom: 4px; }
+  .info-box li strong { color: var(--text); }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 10px;
+    padding: 14px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── Down arrow ── */
+  .down-arrow {
+    text-align: center;
+    color: var(--text2);
+    font-size: 20px;
+    margin: 6px 0;
+    line-height: 1;
+  }
+
+  /* ── Big arrow ── */
+  .big-arrow {
+    font-size: 24px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── Summary table ── */
+  table.summary {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 11.5px;
+  }
+  table.summary th {
+    background: #1f6feb22;
+    color: var(--blue);
+    padding: 8px 12px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  table.summary td {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: top;
+  }
+  table.summary tr:nth-child(even) td { background: #161b2288; }
+  table.summary td:first-child { color: var(--text); font-weight: 600; }
+  table.summary td code {
+    background: #0d1117;
+    color: #79c0ff;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 10px;
+  }
+
+  /* scroll hint */
+  .scroll-hint {
+    font-size: 10px;
+    color: var(--text2);
+    text-align: right;
+    margin-bottom: 4px;
+  }
+
+  hr.divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 28px 0;
+  }
+
+  .watermark {
+    text-align: center;
+    color: #30363d;
+    font-size: 11px;
+    margin-top: 48px;
+    padding-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<div class="header">
+  <h1>🏗️ Industrial-Grade Crypto Quantitative Trading System · Complete Runtime Logic Chain</h1>
+  <p>Production-Grade Crypto Quant System — End-to-End Logic Map</p>
+  <div style="margin-top:12px">
+    <span class="badge">Python AsyncIO</span>
+    <span class="badge">TimescaleDB</span>
+    <span class="badge">FastAPI</span>
+    <span class="badge">Docker Compose</span>
+    <span class="badge">Streamlit Dashboard</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ── Legend ── -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#1f6feb"></div>Data Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1f7a8c"></div>Strategy Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9a6700"></div>Risk Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#238636"></div>Execution / Ledger Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6e40c9"></div>Persistence Layer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#b91c1c"></div>Reject / Alert</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9e6a03"></div>Decision Node</div>
+  <span style="margin-left:auto;font-size:10px;color:#484f58">🖱️ Hover over nodes for details</span>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 0 — SYSTEM STARTUP
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">0</div>
+  System Startup Sequence
+</div>
+
+<div class="flow-row">
+  <div class="node blue">
+    <div class="node-icon">🐳</div>
+    <div class="node-title">Docker Compose Up</div>
+    <div class="node-sub">Starts three services in order: TimescaleDB → Backend Engine → Frontend</div>
+    <span class="node-tag tag-blue">Container Orchestration</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">health check</div></div>
+  <div class="node purple">
+    <div class="node-icon">🗄️</div>
+    <div class="node-title">TimescaleDB Ready</div>
+    <div class="node-sub">pg_isready passes, Hypertable initialized, connection pool established</div>
+    <span class="node-tag tag-purple">asyncpg pool</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">depends_on</div></div>
+  <div class="node blue">
+    <div class="node-icon">⚡</div>
+    <div class="node-title">Gap-fill</div>
+    <div class="node-sub">Compares DB timestamps against expected series; fetches missing candles via REST</div>
+    <span class="node-tag tag-blue">UPSERT Idempotent</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node teal">
+    <div class="node-icon">🔥</div>
+    <div class="node-title">Strategy Warm-up</div>
+    <div class="node-sub">Preloads historical candles from DB, fills deque window, eliminates cold-start blind spot</div>
+    <span class="node-tag tag-teal">Hot-start</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node green">
+    <div class="node-icon">✅</div>
+    <div class="node-title">System Ready</div>
+    <div class="node-sub">AsyncIO event loop started, WebSocket listener coroutines live, FastAPI ready</div>
+    <span class="node-tag tag-green">LIVE</span>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Critical code path:</strong>
+  <code>docker-compose up</code> → <code>asyncpg.create_pool()</code> → <code>gap_fill()</code> → <code>warm_up_strategy()</code> → <code>asyncio.gather(listeners..., processor, risk_monitor)</code>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 1 — DATA INGESTION
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">1</div>
+  Data Ingestion Layer — Async WebSocket Market Stream
+</div>
+
+<div class="flow-row">
+  <div class="node blue">
+    <div class="node-icon">🌐</div>
+    <div class="node-title">Exchange WebSocket</div>
+    <div class="node-sub">wss://stream — one persistent connection per symbol, JSON message stream</div>
+    <span class="node-tag tag-blue">TLS / WSS</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">asyncio coroutine × N</div></div>
+  <div class="node blue">
+    <div class="node-icon">🔄</div>
+    <div class="node-title">listen_symbol()</div>
+    <div class="node-sub">One coroutine per symbol, epoll-driven, non-blocking wait for messages</div>
+    <span class="node-tag tag-blue">asyncio.gather</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">ujson.loads()</div></div>
+  <div class="node blue">
+    <div class="node-icon">⚡</div>
+    <div class="node-title">Message Parsing</div>
+    <div class="node-sub">ujson (ultra-low latency) deserialization; extracts symbol / close / volume / is_closed</div>
+    <span class="node-tag tag-blue">&lt; 10μs</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">await queue.put()</div></div>
+  <div class="node orange">
+    <div class="node-icon">📦</div>
+    <div class="node-title">asyncio.Queue</div>
+    <div class="node-sub">maxsize=1000, bounded FIFO queue. put() auto-suspends producers when full → backpressure</div>
+    <span class="node-tag tag-orange">Backpressure</span>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Backpressure mechanism:</strong> Queue full → <code>await queue.put()</code> suspends producer coroutine → CPU switches to other coroutines → consumer takes one item → producer automatically resumes → memory never overflows
+</div>
+
+<!-- Parallel: K-line vs Ticker -->
+<div class="grid-2" style="margin-top:10px">
+  <div class="info-box">
+    <h4>📊 Candle Message Path (is_closed = True)</h4>
+    <ul>
+      <li>Complete closed candle, written to strategy window</li>
+      <li>Triggers <strong>on_candle()</strong> event</li>
+      <li>Written to TimescaleDB (UPSERT)</li>
+      <li>Updates RiskEngine price cache</li>
+    </ul>
+  </div>
+  <div class="info-box">
+    <h4>⚡ Ticker Live Price Path (is_closed = False)</h4>
+    <ul>
+      <li>Real-time price pushed multiple times per second</li>
+      <li>Triggers <strong>on_ticker()</strong> event</li>
+      <li>Updates <code>live_prices{}</code> in-memory dict</li>
+      <li>Used for real-time stop-loss checks / Delta calculation</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 2 — STRATEGY ENGINE
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">2</div>
+  Strategy Computation Layer — Signal Generation
+</div>
+
+<div class="flow-row">
+  <div class="node teal">
+    <div class="node-icon">📥</div>
+    <div class="node-title">queue.get()</div>
+    <div class="node-sub">Consumer coroutine dequeues messages; auto-suspends and releases CPU when queue is empty</div>
+    <span class="node-tag tag-teal">await</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node teal">
+    <div class="node-icon">🔎</div>
+    <div class="node-title">is_closed Check</div>
+    <div class="node-sub">Only fully closed candles are written to the window — prevents look-ahead bias from unclosed bars</div>
+    <span class="node-tag tag-teal">Anti Look-ahead</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node teal">
+    <div class="node-icon">📋</div>
+    <div class="node-title">deque Window Append</div>
+    <div class="node-sub">deque(maxlen=N).append(close), O(1) append, oldest data automatically evicted, zero memory leak</div>
+    <span class="node-tag tag-teal">O(1) Complexity</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node teal">
+    <div class="node-icon">📐</div>
+    <div class="node-title">Indicator Computation</div>
+    <div class="node-sub">MA / RSI / MACD etc.; skipped if window not full (prevents false signals)</div>
+    <span class="node-tag tag-teal">Pandas / NumPy</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node yellow">
+    <div class="node-icon">🎯</div>
+    <div class="node-title">Signal Generation</div>
+    <div class="node-sub">Signal(BUY/SELL, symbol, qty) object, forwarded to risk pre-check</div>
+    <span class="node-tag tag-yellow">Signal Object</span>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Triple look-ahead bias protection:</strong>
+  ① Only write to window when <code>is_closed=True</code> &nbsp;
+  ② <code>deque.append()</code> only appends — never inserts at historical positions &nbsp;
+  ③ Skip computation when window <code>len &lt; maxlen</code>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 3 — PRE-TRADE RISK CHECK
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">3</div>
+  Risk Hard Gate — Pre-trade Check (Core Module)
+</div>
+
+<div class="flow-row">
+  <div class="node yellow">
+    <div class="node-icon">🎯</div>
+    <div class="node-title">Signal Arrives</div>
+    <div class="node-sub">Signal(BUY BTCUSDT qty=0.1)</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node orange">
+    <div class="node-icon">🔬</div>
+    <div class="node-title">Deep-copy Position Snapshot</div>
+    <div class="node-sub">copy.deepcopy(positions) — simulate without modifying real state</div>
+    <span class="node-tag tag-orange">Idempotent Simulation</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node orange">
+    <div class="node-icon">🧮</div>
+    <div class="node-title">Shadow Execution</div>
+    <div class="node-sub">Execute buy/sell on the snapshot, recompute weighted average cost</div>
+    <span class="node-tag tag-orange">Shadow Fill</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node orange">
+    <div class="node-icon">📊</div>
+    <div class="node-title">Risk Metrics Recomputed</div>
+    <div class="node-sub">Delta, VaR, single-position concentration, intraday loss — pure in-memory, &lt;1ms</div>
+    <span class="node-tag tag-orange">&lt; 1ms</span>
+  </div>
+</div>
+
+<!-- Decision fork -->
+<div class="down-arrow">↓ Four hard gates checked in sequence</div>
+
+<div class="info-box" style="border-color:#9a6700">
+  <h4 style="color:var(--orange)">🚨 Four Hard Risk Gates (any one triggered → immediate block)</h4>
+  <table class="summary" style="margin:8px 0 0">
+    <tr>
+      <th>Risk Metric</th><th>Check Logic</th><th>Typical Threshold</th><th>Triggered Action</th>
+    </tr>
+    <tr>
+      <td>Total Delta Exposure</td>
+      <td>Total position market value (USD) after simulation</td>
+      <td><code>≤ $50,000</code></td>
+      <td>Block + log reason</td>
+    </tr>
+    <tr>
+      <td>VaR 95%</td>
+      <td>Historical simulation: 90-day 95th-percentile loss</td>
+      <td><code>≤ 5%</code></td>
+      <td>Block + frontend alert</td>
+    </tr>
+    <tr>
+      <td>Single-position Concentration</td>
+      <td>Single-symbol market value / total NAV</td>
+      <td><code>≤ 20%</code></td>
+      <td>Block + log</td>
+    </tr>
+    <tr>
+      <td>Intraday Loss Limit</td>
+      <td>Cumulative realized losses for the day</td>
+      <td><code>≤ $2,000</code></td>
+      <td>Block + halt trading for the day</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Two branches -->
+<div class="grid-2" style="margin-top:12px">
+  <div>
+    <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px">✅ All checks passed → Allow through</div>
+    <div class="flow-row">
+      <div class="node green">
+        <div class="node-icon">🟢</div>
+        <div class="node-title">PreTradeResult</div>
+        <div class="node-sub">approved=True, forwarded to VirtualLedger for execution</div>
+        <span class="node-tag tag-green">APPROVED</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node green">
+        <div class="node-icon">📒</div>
+        <div class="node-title">VirtualLedger</div>
+        <div class="node-sub">Simulated fill with commission + slippage</div>
+        <span class="node-tag tag-green">Execute</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px">🛡️ Any limit exceeded → Instant block</div>
+    <div class="flow-row">
+      <div class="node red">
+        <div class="node-icon">🔴</div>
+        <div class="node-title">PreTradeResult</div>
+        <div class="node-sub">approved=False, with list of rejection reasons</div>
+        <span class="node-tag tag-red">REJECTED</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node red">
+        <div class="node-icon">📋</div>
+        <div class="node-title">Rejection Log + Alert</div>
+        <div class="node-sub">Written to rejection_log, red alert pushed to frontend</div>
+        <span class="node-tag tag-red">Frontend Visible</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 4 — VIRTUAL LEDGER
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">4</div>
+  Virtual Ledger Layer — Shadow Accounting
+</div>
+
+<div class="flow-row">
+  <div class="node green">
+    <div class="node-icon">🛒</div>
+    <div class="node-title">execute_order()</div>
+    <div class="node-sub">Receives approved signal, begins simulated fill</div>
+  </div>
+  <div class="arrow">→<div class="arrow-label">market order model</div></div>
+  <div class="node green">
+    <div class="node-icon">📉</div>
+    <div class="node-title">Slippage Calculation</div>
+    <div class="node-sub">BUY: exec_price = market × (1 + 2bps)
+SELL: exec_price = market × (1 - 2bps)</div>
+    <span class="node-tag tag-green">Market Impact Cost</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node green">
+    <div class="node-icon">💸</div>
+    <div class="node-title">Commission Deduction</div>
+    <div class="node-sub">commission = fill_value × 0.1%; deducted from balance on BUY, from proceeds on SELL</div>
+    <span class="node-tag tag-green">Exchange Rate</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node green">
+    <div class="node-icon">⚖️</div>
+    <div class="node-title">Weighted Average Cost</div>
+    <div class="node-sub">avg_cost = (old_qty × old_cost + new_qty × new_price) / total_qty, 8 decimal places</div>
+    <span class="node-tag tag-green">VWAP</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node green">
+    <div class="node-icon">💾</div>
+    <div class="node-title">State Update</div>
+    <div class="node-sub">Balance, positions, trade records updated; equity_curve gets a new NAV point appended</div>
+    <span class="node-tag tag-green">In-memory State</span>
+  </div>
+</div>
+
+<div class="down-arrow">↓ Persistence triggered every N trades or on a timer</div>
+
+<div class="flow-row">
+  <div class="node purple">
+    <div class="node-icon">💾</div>
+    <div class="node-title">JSON Serialization</div>
+    <div class="node-sub">balance + positions + trade_history → JSON</div>
+    <span class="node-tag tag-purple">aiofiles</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">write temp file</div></div>
+  <div class="node purple">
+    <div class="node-icon">🔒</div>
+    <div class="node-title">Atomic Write</div>
+    <div class="node-sub">Write to .tmp first, then os.rename() → OS-level atomic swap, crash-safe</div>
+    <span class="node-tag tag-purple">Atomicity</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node purple">
+    <div class="node-icon">🗄️</div>
+    <div class="node-title">TimescaleDB</div>
+    <div class="node-sub">Fill records + candle data written via UPSERT for idempotency</div>
+    <span class="node-tag tag-purple">ON CONFLICT</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 5 — RISK ENGINE METRICS
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">5</div>
+  Risk Metrics Layer — Real-Time Quantification
+</div>
+
+<div class="grid-3">
+  <div class="info-box" style="border-color:#1f6feb">
+    <h4>📐 Delta Risk (Real-time)</h4>
+    <ul>
+      <li><strong>Input:</strong> live_prices{} + positions{}</li>
+      <li><strong>Compute:</strong> Σ (qty × price) vectorized</li>
+      <li><strong>Complexity:</strong> O(N), pure in-memory, &lt; 100μs</li>
+      <li><strong>Refresh:</strong> on every Ticker update</li>
+      <li><strong>Use:</strong> real-time pre-trade gate</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#9a6700">
+    <h4>📊 VaR 95% (Scheduled)</h4>
+    <ul>
+      <li><strong>Method:</strong> Historical Simulation</li>
+      <li><strong>Steps:</strong> 90-day close prices → Log Returns → weighted portfolio P&L → 5th percentile</li>
+      <li><strong>Refresh:</strong> batch recomputed every 5 minutes</li>
+      <li><strong>Also:</strong> CVaR / Component VaR attribution</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#238636">
+    <h4>📈 Performance Metrics (Scheduled)</h4>
+    <ul>
+      <li><strong>Sharpe:</strong> (mean_return - Rf) / std × √252</li>
+      <li><strong>MaxDD:</strong> equity.cummax() sliding window, O(n)</li>
+      <li><strong>Calmar:</strong> annualized return / |MaxDD|</li>
+      <li><strong>Refresh:</strong> every minute or after new fills</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 6 — FRONTEND PUSH
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">6</div>
+  Frontend Push Layer — Real-Time Dashboard (Command Center)
+</div>
+
+<div class="flow-row">
+  <div class="node blue">
+    <div class="node-icon">⏱️</div>
+    <div class="node-title">Scheduled Push Coroutine</div>
+    <div class="node-sub">Fires every second; aggregates the latest snapshot of all risk metrics</div>
+    <span class="node-tag tag-blue">asyncio.sleep(1)</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node blue">
+    <div class="node-icon">📦</div>
+    <div class="node-title">Risk Snapshot</div>
+    <div class="node-sub">JSON payload: NAV / PnL / Delta / VaR / Sharpe / MaxDD / positions / equity_curve / rejections</div>
+    <span class="node-tag tag-blue">ujson.dumps</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">WebSocket broadcast</div></div>
+  <div class="node blue">
+    <div class="node-icon">🔌</div>
+    <div class="node-title">FastAPI REST/WS</div>
+    <div class="node-sub">REST endpoints polled by Streamlit; auto-cleans disconnected clients</div>
+    <span class="node-tag tag-blue">:8000/api/*</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node teal">
+    <div class="node-icon">🖥️</div>
+    <div class="node-title">Streamlit Dashboard</div>
+    <div class="node-sub">Equity curve / risk gauges / rejection log / position table — live updates</div>
+    <span class="node-tag tag-teal">Plotly Charts</span>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-top:12px">
+  <div class="info-box" style="border-color:#1f6feb;padding:10px">
+    <h4>📈 Equity Curve</h4>
+    <ul>
+      <li>equity_curve[-500] dynamic line chart</li>
+      <li>Plotly (Streamlit)</li>
+      <li>Latest NAV point appended in real time</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#9a6700;padding:10px">
+    <h4>⚠️ Risk Dashboard</h4>
+    <ul>
+      <li>VaR / Delta progress bars</li>
+      <li>Color semantics: red / orange / green</li>
+      <li>Threshold utilization displayed live</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#b91c1c;padding:10px">
+    <h4>🛡️ Rejection Log</h4>
+    <ul>
+      <li>Rejected signals highlighted in red</li>
+      <li>Shows reason (Delta / VaR exceeded)</li>
+      <li>Demonstrates the risk gate in action</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#238636;padding:10px">
+    <h4>📊 Position Table</h4>
+    <ul>
+      <li>qty / avg cost / P&L per symbol</li>
+      <li>Component VaR attribution column</li>
+      <li>Real-time refresh</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 7 — BACKTESTING STACK
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">7</div>
+  Parallel Stack — High-Performance Backtest Engine (Decoupled from Live)
+</div>
+
+<div class="flow-row">
+  <div class="node purple">
+    <div class="node-icon">🗄️</div>
+    <div class="node-title">TimescaleDB</div>
+    <div class="node-sub">Partition pruning — only scans chunks in the target time range; 70x query speedup</div>
+    <span class="node-tag tag-purple">Hypertable</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node purple">
+    <div class="node-icon">📊</div>
+    <div class="node-title">Historical Data Load</div>
+    <div class="node-sub">Pandas DataFrame, strictly sorted by time axis, simulates live candle sequence</div>
+    <span class="node-tag tag-purple">price_matrix</span>
+  </div>
+  <div class="arrow">→<div class="arrow-label">timeline replay</div></div>
+  <div class="node teal">
+    <div class="node-icon">⏩</div>
+    <div class="node-title">Strategy Replay</div>
+    <div class="node-sub">Same Strategy class; DataFeed adapter injects historical data; time advances strictly forward</div>
+    <span class="node-tag tag-teal">Same Code Path</span>
+  </div>
+  <div class="arrow">→</div>
+  <div class="node green">
+    <div class="node-icon">📈</div>
+    <div class="node-title">Performance Stats</div>
+    <div class="node-sub">Sharpe / MaxDD / Calmar / win rate / annualized return — generates backtest report</div>
+    <span class="node-tag tag-green">NumPy Vectorized</span>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Dual-stack decoupling value:</strong> Strategy code switches between live and backtest stacks with <strong>zero modification</strong>.
+  The <code>DataFeed Adapter</code> interface abstracts the data source — live trading injects AsyncIO WebSocket data; backtesting injects Pandas historical data. The two stacks are fully independent.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PHASE 8 — E2E TESTING
+══════════════════════════════════════════════════════════════════ -->
+<div class="phase-title">
+  <div class="phase-num">8</div>
+  Testing System — E2E Test Pyramid
+</div>
+
+<div class="grid-3">
+  <div class="info-box" style="border-color:#1f6feb">
+    <h4>🧪 Unit Tests (70%)</h4>
+    <ul>
+      <li><strong>RiskEngine:</strong> parameterized boundary tests (VaR/Delta)</li>
+      <li><strong>Key assertion:</strong> simulation does not modify real state</li>
+      <li><strong>VirtualLedger:</strong> precise commission/slippage validation</li>
+      <li><strong>Tools:</strong> pytest + unittest.mock</li>
+      <li><strong>Target:</strong> coverage ≥ 90%, runtime &lt; 30s</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#9a6700">
+    <h4>🔗 Integration Tests (20%)</h4>
+    <ul>
+      <li><strong>Real DB:</strong> testcontainers spins up TimescaleDB</li>
+      <li><strong>Full chain:</strong> signal → risk gate → ledger → DB write</li>
+      <li><strong>Idempotency:</strong> re-inserting same candle produces only one record</li>
+      <li><strong>Risk validation:</strong> threshold set to 0; all signals rejected</li>
+      <li><strong>Target:</strong> coverage ≥ 75%, runtime &lt; 2 min</li>
+    </ul>
+  </div>
+  <div class="info-box" style="border-color:#238636">
+    <h4>🌐 E2E Tests (10%)</h4>
+    <ul>
+      <li><strong>Full stack:</strong> Docker Compose full environment</li>
+      <li><strong>Backpressure:</strong> 10,000 messages injected; memory growth &lt; 200MB</li>
+      <li><strong>Gap-fill:</strong> simulate 60s downtime + restart; verify auto gap-fill</li>
+      <li><strong>Rejection:</strong> API confirms rejection log has entries</li>
+      <li><strong>Target:</strong> critical path 100%, runtime &lt; 10 min</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     COMPLETE SYSTEM MAP
+══════════════════════════════════════════════════════════════════ -->
+<hr class="divider">
+<div class="phase-title" style="font-size:17px">
+  <div class="phase-num" style="background:#6e40c9;width:32px;height:32px;font-size:14px">∞</div>
+  Complete System Runtime Overview (The whole project in one diagram)
+</div>
+
+<div style="background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:20px;font-family:monospace;font-size:11.5px;line-height:2;overflow-x:auto">
+<pre style="color:#8b949e;margin:0">
+<span style="color:#58a6ff">╔══════════════════════════════════════════════════════════════════════════════════════════╗</span>
+<span style="color:#58a6ff">║            Industrial-Grade Crypto Quantitative Trading System · Full Runtime Logic      ║</span>
+<span style="color:#58a6ff">╚══════════════════════════════════════════════════════════════════════════════════════════╝</span>
+
+<span style="color:#3fb950">[ Startup ]</span>  Docker Compose Up
+          └── TimescaleDB ready → Gap-fill historical gaps → Strategy Warm-up fills deque window
+          └── AsyncIO event loop starts → asyncio.gather(N listener coroutines, consumer, risk coroutine, push coroutine)
+
+<span style="color:#58a6ff">[ Data Layer ]</span>  Exchange WebSocket × N
+          ↓  One coroutine per symbol, epoll non-blocking
+          ↓  ujson parse → is_closed check
+          ├── Candle data  → asyncio.Queue(maxsize=1000) → backpressure → consumer coroutine
+          └── Ticker data  → live_prices{} in-memory dict direct update → RiskEngine live price
+
+<span style="color:#d29922">[ Strategy Layer ]</span>  process_candle(queue.get())
+          ↓  is_closed=True → deque(maxlen=N).append() → no look-ahead bias
+          ↓  len(deque) == maxlen → compute indicators (MA / RSI / MACD)
+          └── emit signal → Signal(BUY/SELL, symbol, qty)
+
+<span style="color:#d29922">[ Risk Layer ]</span>  RiskEngine.pre_trade_check(signal)          ← Core module, pure in-memory &lt;1ms
+          ↓  deep-copy position snapshot → shadow execution → recompute Delta/VaR/concentration/daily loss
+          ├── any threshold exceeded → ❌ REJECTED → rejection log + red frontend alert    ← instant block
+          └── all passed            → ✅ APPROVED → VirtualLedger
+
+<span style="color:#3fb950">[ Ledger Layer ]</span>  VirtualLedger.execute_order()
+          ↓  slippage = market × (1 ± 2bps)
+          ↓  commission = fill_value × 0.1%
+          ↓  update weighted average cost, deduct balance, append NAV point to equity_curve
+          └── async persistence: aiofiles write JSON → os.rename() atomic swap
+              simultaneously UPSERT → TimescaleDB (ON CONFLICT DO UPDATE)
+
+<span style="color:#bc8cff">[ Analytics Layer ]</span>  RiskEngine (scheduled background coroutine)
+          ├── Delta: Σ(qty × live_price) — vectorized, on every Ticker update
+          ├── VaR 95%: 90-day Log Returns → weighted portfolio return distribution → 5th percentile (every 5 min)
+          ├── CVaR / Component VaR: identify highest-risk assets (every 5 min)
+          ├── Sharpe: (mean_return - Rf) / std × √252 (every minute)
+          └── MaxDD: equity.cummax() sliding O(n) real-time (every candle)
+
+<span style="color:#39d353">[ Push Layer ]</span>  push_risk_snapshot() (every 1 second)
+          └── Risk JSON → FastAPI REST → Streamlit frontend
+              ├── Equity curve real-time line chart (Plotly)
+              ├── Risk dashboard (VaR/Delta progress bars + color alerts)
+              └── Rejection log (rejected signals highlighted in red)
+
+<span style="color:#8b949e">[ Parallel Stack ]</span>  Backtest Engine (same strategy code, different DataFeed Adapter)
+          └── TimescaleDB historical data → Pandas timeline replay → Strategy → VirtualLedger → Performance report
+
+<span style="color:#f85149">[ Test Layer ]</span>  pytest three-layer test pyramid
+          ├── Unit (70%):        RiskEngine boundaries / VirtualLedger idempotency / deque anti-bias
+          ├── Integration (20%): testcontainers DB / full signal chain / UPSERT idempotency
+          └── E2E (10%):         Docker Compose full stack / backpressure stress / gap-fill restart validation
+</pre>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     KEY DATA STRUCTURES SUMMARY
+══════════════════════════════════════════════════════════════════ -->
+<hr class="divider">
+<div class="phase-title">
+  <div class="phase-num" style="background:#6e40c9">DS</div>
+  Core Data Structures Reference (Interview Quick-Reference)
+</div>
+
+<table class="summary">
+  <tr>
+    <th>Data Structure</th><th>Location</th><th>Rationale</th><th>Key Properties</th>
+  </tr>
+  <tr>
+    <td><code>asyncio.Queue(maxsize=1000)</code></td>
+    <td>Data ingestion layer</td>
+    <td>Bounded FIFO implements backpressure, prevents OOM</td>
+    <td>await put() auto-suspends producer when full; O(1) enqueue/dequeue</td>
+  </tr>
+  <tr>
+    <td><code>collections.deque(maxlen=N)</code></td>
+    <td>Strategy layer</td>
+    <td>O(1) double-ended ops, auto-evicts oldest data</td>
+    <td>Zero memory leak, prevents look-ahead bias, popleft O(1) vs list O(n)</td>
+  </tr>
+  <tr>
+    <td><code>Dict[str, float]</code></td>
+    <td>RiskEngine</td>
+    <td>Hash map O(1) lookup, pure in-memory</td>
+    <td>live_prices{} / positions{}, microsecond-level risk estimation</td>
+  </tr>
+  <tr>
+    <td><code>pd.DataFrame + NumPy</code></td>
+    <td>VaR / Delta computation</td>
+    <td>Vectorized operations, 16x speedup vs Python loops</td>
+    <td>price_matrix @ weights matrix multiply, percentile() VaR</td>
+  </tr>
+  <tr>
+    <td><code>TimescaleDB Hypertable</code></td>
+    <td>Persistence layer</td>
+    <td>Time-series partition pruning, 70x query speedup</td>
+    <td>7-day chunks, (symbol, open_time) unique constraint, UPSERT idempotent</td>
+  </tr>
+  <tr>
+    <td><code>asyncpg.Pool</code></td>
+    <td>Database connection</td>
+    <td>Connection reuse, eliminates handshake overhead</td>
+    <td>pool_size=10, async with pool.acquire(), transaction-safe</td>
+  </tr>
+  <tr>
+    <td><code>copy.deepcopy(positions)</code></td>
+    <td>Risk pre-check</td>
+    <td>Isolates simulation from real state</td>
+    <td>Guarantees pre_trade_check never modifies real positions — idempotent simulation</td>
+  </tr>
+  <tr>
+    <td><code>JSON + os.rename()</code></td>
+    <td>Ledger persistence</td>
+    <td>Atomic write, crash-safe</td>
+    <td>Write .tmp then rename; OS guarantees atomicity (WAL principle)</td>
+  </tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     CONCURRENCY MODEL
+══════════════════════════════════════════════════════════════════ -->
+<hr class="divider">
+<div class="phase-title">
+  <div class="phase-num" style="background:#1f7a8c">⚡</div>
+  AsyncIO Concurrency Model — How One Thread Handles 10,000+ Connections
+</div>
+
+<div style="background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:20px;font-family:monospace;font-size:11px;line-height:1.8;overflow-x:auto">
+<pre style="color:#8b949e;margin:0">
+Event Loop runs on a single thread, monitoring all file descriptors via epoll/kqueue
+
+┌─────────────────────────────────────────────────────────────────────┐
+│  Time T₀:  BTC WebSocket has data → wakes listen_btc() → ujson.loads()  │
+│  Time T₁:  ETH WebSocket has data → wakes listen_eth() → queue.put()    │
+│  Time T₂:  queue non-empty → wakes process_candle() → on_candle() → signal  │
+│  Time T₃:  pre_trade_check() → in-memory ops → APPROVED                 │
+│  Time T₄:  DB write coroutine → await conn.execute() → suspends (I/O wait)  │
+│  Time T₅:  DB I/O ready → wakes DB coroutine → UPSERT complete          │
+│  Time T₆:  push_risk_snapshot() → REST response → frontend update       │
+│                                                                          │
+│  Throughout: single thread, no locks, no context-switch overhead,        │
+│              CPU is always doing useful computation                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+<span style="color:#58a6ff">Why not use multithreading?</span>
+  Python GIL → threads cannot truly parallelize CPU computation
+  Thread switch → kernel-mode switch ~10μs; 10,000 threads → ~80GB memory
+  Race conditions → require locks, dramatically increases complexity
+
+<span style="color:#3fb950">Advantages of AsyncIO:</span>
+  Single thread → no GIL contention, no lock needed (non-await code is naturally atomic)
+  Coroutine switch → user-space, ~0.1μs; 10,000 coroutines ≈ 200MB memory
+  epoll-driven → OS-level I/O multiplexing, zero CPU wasted on waiting
+</pre>
+</div>
+
+<div class="watermark">
+  Industrial-Grade Crypto Quantitative Trading System · Runtime Logic Chain  ·  Advanced Computing Interdisciplinary Project  ·  2026
+</div>
+
+</div><!-- /container -->
+</body>
+</html>

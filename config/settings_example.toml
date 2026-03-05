@@ -1,0 +1,66 @@
+# ============================================
+# Market Signal Analysis System - Example Configuration
+# ============================================
+# Note: this project uses public market data — no API key required.
+# Copy this file to settings.toml and adjust as needed.
+
+[exchange]
+name = "okx"                # Exchange name: okx, bybit, binance, etc.
+
+# Proxy settings (optional): configure if your network requires a VPN/proxy to reach the exchange API.
+# Common formats:
+#   - SOCKS5: "socks5://127.0.0.1:1080"
+#   - HTTP:   "http://127.0.0.1:8080"
+# Leave commented out or empty if no proxy is needed.
+# proxy_http = "socks5://127.0.0.1:1080"    # HTTP proxy (optional)
+# proxy_https = "socks5://127.0.0.1:1080"   # HTTPS proxy (optional, usually same as HTTP)
+
+[market_data]
+symbol = "ETH/USDT"        # Trading pair to analyze (OKX spot format; use "ETH/USDT:USDT" for perpetual)
+timeframe = "1m"           # Candle interval: 1m, 5m, 15m, 1h, 4h, 1d, etc.
+limit = 500                # Number of candles to fetch per request (used for historical backfill)
+
+[indicators]
+# SMA crossover strategy parameters (core Strategy B)
+sma_fast = 20             # Fast SMA period (SMA crossover strategy)
+sma_slow = 50             # Slow SMA period (SMA crossover strategy)
+
+# RSI parameters
+rsi_period = 14           # RSI indicator period
+
+# Reserved for future use
+ma_short = 10             # Short-term moving average period (reserved)
+ma_long = 30              # Long-term moving average period (reserved)
+
+# MACD parameters
+macd_fast = 12             # MACD fast period
+macd_slow = 26             # MACD slow period
+macd_signal = 9            # MACD signal line period
+
+[polling]
+interval_seconds = 60      # Polling interval in seconds for live data updates
+
+[storage]
+backend = "csv"
+# TimescaleDB (optional): when configured, the live stream writes to DB;
+# leave blank to use CSV-only mode or skip DB entirely.
+timescale_dsn = "postgresql://postgres:your_strong_password@127.0.0.1:5432/quant_trading"
+csv_path = "data/ohlcv.csv"
+indicators_csv_path = "data/indicators.csv"
+sqlite_path = "data/market_data.db"
+table_name = "ohlcv"
+
+# Risk gate: maximum total delta exposure during pre-trade check (in base currency, e.g., USDT)
+[risk]
+max_delta = 100000.0
+
+# Strategy & execution: heartbeat timeout in bar count; exceeding this signals an abnormal data stream
+[strategy]
+heartbeat_timeout_bars = 2
+
+# Paper trading / virtual account: shadow accounting and sandbox
+[paper]
+v_account_path = "data/virtual_account.json"   # Virtual account JSON persistence path
+initial_cash = 10000.0                         # Initial virtual cash (USDT)
+commission_rate = 0.001                        # Commission rate: 0.001 = 0.1%
+slippage_bps = 5.0                             # Slippage in basis points: 5 = 0.05% (BUY: price up, SELL: price down)

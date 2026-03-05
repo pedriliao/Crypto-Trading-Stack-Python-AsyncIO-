@@ -1,0 +1,14 @@
+ccxt>=2.0.0
+asyncpg>=0.29.0
+pandas
+pyarrow
+numpy
+streamlit
+python-dotenv
+toml
+ta
+plotly
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+requests>=2.28.0
+
